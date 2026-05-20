@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATELIER — Galería de Pinturas</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Josefin+Sans:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #F5F0E8;
+    --warm-white: #FAF8F4;
+    --gold: #B89A5A;
+    --gold-light: #D4B97A;
+    --charcoal: #1A1814;
+    --ink: #2C2820;
+    --muted: #8A8070;
+    --border: rgba(184,154,90,0.25);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Josefin Sans', sans-serif;
+    background: var(--charcoal);
+    color: var(--cream);
+    overflow-x: hidden;
+  }
+
+  /* ───── NAV ───── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 4rem;
+    background: linear-gradient(to bottom, rgba(26,24,20,0.95), transparent);
+    transition: background 0.4s;
+  }
+  nav.scrolled { background: rgba(26,24,20,0.97); }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    font-weight: 300;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 2.5rem; }
+  .nav-links a {
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--cream);
+    text-decoration: none;
+    opacity: 0.75;
+    transition: opacity 0.3s, color 0.3s;
+  }
+  .nav-links a:hover { opacity: 1; color: var(--gold-light); }
+
+  /* ───── HERO ───── */
+  #hero {
+    height: 100vh;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+    background: var(--charcoal);
+  }
+
+  .hero-canvas {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0;
+  }
+
+  .hero-panel {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-panel svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    transition: transform 8s ease-in-out;
+  }
+
+  .hero-panel:hover svg { transform: scale(1.04); }
+
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(26,24,20,0.1) 0%,
+      rgba(26,24,20,0.0) 40%,
+      rgba(26,24,20,0.85) 100%
+    );
+  }
+
+  .hero-divider {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+    opacity: 0.4;
+  }
+  .hero-divider:nth-child(1) { left: 33.33%; }
+  .hero-divider:nth-child(2) { left: 66.66%; }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 0 2rem 8vh;
+    animation: fadeUp 1.2s ease both;
+  }
+
+  .hero-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.2rem;
+    display: block;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(4rem, 9vw, 9rem);
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: -0.01em;
+    color: var(--warm-white);
+    margin-bottom: 1.5rem;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold-light);
+  }
+
+  .hero-subtitle {
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: var(--muted);
+    margin-bottom: 3rem;
+    text-transform: uppercase;
+  }
+
+  .hero-cta {
+    display: inline-block;
+    padding: 1rem 3rem;
+    border: 1px solid var(--gold);
+    color: var(--gold-light);
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background 0.4s, color 0.4s;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-cta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+    z-index: -1;
+  }
+  .hero-cta:hover::before { transform: scaleX(1); }
+  .hero-cta:hover { color: var(--charcoal); }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0.4;
+    animation: bounce 2s ease-in-out infinite;
+  }
+  .scroll-hint span { font-size: 0.6rem; letter-spacing: 0.25em; text-transform: uppercase; }
+  .scroll-hint-line {
+    width: 1px;
+    height: 2.5rem;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+  }
+
+  /* ───── INTRO STRIP ───── */
+  .intro-strip {
+    background: var(--gold);
+    padding: 1.2rem 4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3rem;
+    overflow: hidden;
+  }
+  .intro-strip span {
+    font-size: 0.6rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--charcoal);
+    white-space: nowrap;
+  }
+  .intro-dot {
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--charcoal);
+    opacity: 0.4;
+    flex-shrink: 0;
+  }
+
+  /* ───── CATALOG SECTION ───── */
+  #catalogo {
+    background: var(--warm-white);
+    color: var(--ink);
+    padding: 8rem 4rem;
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 5rem;
+  }
+  .section-tag {
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 300;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+  .section-title em { font-style: italic; color: var(--gold); }
+  .section-rule {
+    width: 4rem;
+    height: 1px;
+    background: var(--gold);
+    margin: 1.5rem auto 0;
+  }
+
+  /* Filter bar */
+  .filter-bar {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 4rem;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    padding: 0.5rem 1.5rem;
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    border: 1px solid rgba(26,24,20,0.2);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .filter-btn.active, .filter-btn:hover {
+    background: var(--charcoal);
+    color: var(--gold-light);
+    border-color: var(--charcoal);
+  }
+
+  /* Grid */
+  .paintings-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .painting-card {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    background: var(--charcoal);
+  }
+
+  .painting-card.large { grid-column: span 2; }
+  .painting-card.tall { grid-row: span 2; }
+
+  .painting-frame {
+    width: 100%;
+    aspect-ratio: 3/4;
+    display: block;
+    overflow: hidden;
+  }
+  .painting-card.large .painting-frame { aspect-ratio: 16/9; }
+  .painting-card.tall .painting-frame { aspect-ratio: 2/3; height: 100%; }
+
+  .painting-frame svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    transition: transform 0.6s ease;
+  }
+
+  .painting-card:hover .painting-frame svg { transform: scale(1.05); }
+
+  .painting-info {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 2rem 1.5rem 1.5rem;
+    background: linear-gradient(to top, rgba(26,24,20,0.95) 0%, transparent 100%);
+    transform: translateY(100%);
+    transition: transform 0.4s ease;
+  }
+  .painting-card:hover .painting-info { transform: translateY(0); }
+
+  .painting-always {
+    position: absolute;
+    bottom: 1rem; left: 1.5rem;
+    transition: opacity 0.4s;
+  }
+  .painting-card:hover .painting-always { opacity: 0; }
+
+  .paint-num {
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    opacity: 0.7;
+  }
+
+  .paint-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    font-weight: 400;
+    color: var(--cream);
+    line-height: 1.2;
+    margin: 0.3rem 0 0.2rem;
+  }
+
+  .paint-artist {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--gold-light);
+    text-transform: uppercase;
+  }
+
+  .paint-meta {
+    font-size: 0.6rem;
+    color: var(--muted);
+    margin-top: 0.5rem;
+    letter-spacing: 0.1em;
+  }
+
+  .paint-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    color: var(--gold-light);
+    margin-top: 0.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .inquire-btn {
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--charcoal);
+    background: var(--gold);
+    border: none;
+    padding: 0.4rem 1rem;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  .inquire-btn:hover { background: var(--gold-light); }
+
+  /* ───── FEATURED QUOTE ───── */
+  .quote-section {
+    background: var(--charcoal);
+    padding: 7rem 4rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .quote-bg {
+    position: absolute;
+    inset: 0;
+    opacity: 0.04;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23B89A5A' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  blockquote {
+    position: relative;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  blockquote p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.8rem, 3vw, 2.8rem);
+    font-weight: 300;
+    font-style: italic;
+    line-height: 1.4;
+    color: var(--cream);
+    margin-bottom: 2rem;
+  }
+  blockquote cite {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    font-style: normal;
+  }
+  .quote-ornament {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 8rem;
+    line-height: 0.5;
+    color: var(--gold);
+    opacity: 0.15;
+    display: block;
+    margin-bottom: 1rem;
+  }
+
+  /* ───── MODAL ───── */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10,9,8,0.92);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s;
+    padding: 2rem;
+  }
+  .modal-backdrop.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .modal {
+    background: var(--warm-white);
+    max-width: 900px;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    max-height: 90vh;
+    overflow: hidden;
+    transform: translateY(30px);
+    transition: transform 0.4s;
+  }
+  .modal-backdrop.open .modal { transform: translateY(0); }
+  .modal-image { overflow: hidden; background: var(--charcoal); }
+  .modal-image svg { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .modal-details {
+    padding: 3rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    color: var(--ink);
+    overflow-y: auto;
+  }
+  .modal-tag { font-size: 0.6rem; letter-spacing: 0.35em; color: var(--gold); text-transform: uppercase; margin-bottom: 1rem; }
+  .modal-title { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 300; line-height: 1.1; margin-bottom: 0.5rem; color: var(--ink); }
+  .modal-artist { font-size: 0.7rem; letter-spacing: 0.2em; color: var(--muted); margin-bottom: 2rem; text-transform: uppercase; }
+  .modal-divider { width: 3rem; height: 1px; background: var(--gold); margin-bottom: 1.5rem; }
+  .modal-desc { font-size: 0.85rem; line-height: 1.8; color: #4A4540; margin-bottom: 2rem; flex-grow: 1; }
+  .modal-specs { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem; }
+  .spec-item label { display: block; font-size: 0.55rem; letter-spacing: 0.25em; color: var(--muted); text-transform: uppercase; margin-bottom: 0.25rem; }
+  .spec-item span { font-size: 0.85rem; color: var(--ink); }
+  .modal-price { font-family: 'Cormorant Garamond', serif; font-size: 2rem; color: var(--gold); margin-bottom: 1.5rem; }
+  .modal-actions { display: flex; gap: 1rem; }
+  .btn-primary {
+    flex: 1;
+    padding: 0.9rem;
+    background: var(--charcoal);
+    color: var(--gold-light);
+    border: none;
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  .btn-primary:hover { background: var(--ink); }
+  .btn-secondary {
+    padding: 0.9rem 1.5rem;
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid rgba(26,24,20,0.25);
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.3s;
+  }
+  .btn-secondary:hover { border-color: var(--ink); }
+  .modal-close {
+    position: absolute;
+    top: 1.5rem; right: 1.5rem;
+    width: 2.5rem; height: 2.5rem;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color 0.3s;
+    z-index: 10;
+  }
+  .modal-close:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* ───── FOOTER ───── */
+  footer {
+    background: var(--ink);
+    padding: 4rem;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 2rem;
+  }
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 300;
+    color: var(--gold);
+    letter-spacing: 0.3em;
+  }
+  .footer-copy {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-align: center;
+    text-transform: uppercase;
+  }
+  .footer-links {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: flex-end;
+  }
+  .footer-links a {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .footer-links a:hover { color: var(--gold-light); }
+
+  /* ───── ANIMATIONS ───── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ───── TOAST ───── */
+  .toast {
+    position: fixed;
+    bottom: 2rem; left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--charcoal);
+    color: var(--gold-light);
+    padding: 1rem 2rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    border-left: 2px solid var(--gold);
+    transition: transform 0.4s ease;
+    z-index: 500;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="main-nav">
+  <a href="#" class="nav-logo">ATELIER</a>
+  <div class="nav-links">
+    <a href="#catalogo">Colección</a>
+    <a href="#" onclick="showToast('Próximamente disponible')">Exposiciones</a>
+    <a href="#" onclick="showToast('Próximamente disponible')">Artistas</a>
+    <a href="#" onclick="showToast('Próximamente disponible')">Contacto</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-canvas">
+    <!-- Panel 1: Abstracto dorado -->
+    <div class="hero-panel">
+      <svg viewBox="0 0 400 700" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="g1" cx="40%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#D4A843"/>
+            <stop offset="50%" stop-color="#8B6914"/>
+            <stop offset="100%" stop-color="#1A1410"/>
+          </radialGradient>
+        </defs>
+        <rect width="400" height="700" fill="#120E08"/>
+        <ellipse cx="150" cy="200" rx="220" ry="260" fill="url(#g1)" opacity="0.9"/>
+        <rect x="80" y="50" width="3" height="600" fill="#C9952A" opacity="0.15"/>
+        <rect x="200" y="0" width="1.5" height="700" fill="#E8C060" opacity="0.1"/>
+        <circle cx="100" cy="150" r="80" fill="none" stroke="#C9952A" stroke-width="0.5" opacity="0.3"/>
+        <circle cx="100" cy="150" r="50" fill="none" stroke="#E8C060" stroke-width="0.3" opacity="0.2"/>
+        <path d="M0 350 Q200 280 400 400 Q200 500 0 420Z" fill="#6B4F10" opacity="0.4"/>
+        <path d="M50 0 L80 700" stroke="#D4A843" stroke-width="0.3" opacity="0.2"/>
+        <path d="M300 0 L280 700" stroke="#B8892A" stroke-width="0.3" opacity="0.15"/>
+        <rect x="0" y="580" width="400" height="120" fill="#0A0804" opacity="0.6"/>
+      </svg>
+      <div class="hero-overlay"></div>
+    </div>
+    <!-- Panel 2: Paisaje impresionista -->
+    <div class="hero-panel">
+      <svg viewBox="0 0 400 700" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="g2" cx="50%" cy="20%" r="80%">
+            <stop offset="0%" stop-color="#E8D5A8"/>
+            <stop offset="40%" stop-color="#C4936A"/>
+            <stop offset="100%" stop-color="#1E1208"/>
+          </radialGradient>
+          <filter id="blur2">
+            <feGaussianBlur stdDeviation="3"/>
+          </filter>
+        </defs>
+        <rect width="400" height="700" fill="url(#g2)"/>
+        <!-- sky brushstrokes -->
+        <rect x="0" y="0" width="400" height="280" fill="#7B9EC4" opacity="0.6"/>
+        <ellipse cx="200" cy="60" rx="120" ry="40" fill="#F5E8C0" opacity="0.7"/>
+        <ellipse cx="150" cy="70" rx="80" ry="25" fill="#FFF5D4" opacity="0.5"/>
+        <!-- hills -->
+        <path d="M0 300 Q100 200 200 250 Q300 200 400 280 L400 700 L0 700Z" fill="#2D4A1E" opacity="0.85"/>
+        <path d="M0 340 Q150 260 300 300 Q350 290 400 320 L400 700 L0 700Z" fill="#1A2E10" opacity="0.9"/>
+        <!-- water reflection -->
+        <path d="M0 450 Q200 420 400 450 L400 700 L0 700Z" fill="#1A3050" opacity="0.8"/>
+        <path d="M0 460 Q100 445 200 455 Q300 445 400 460" stroke="#7BAED4" stroke-width="2" fill="none" opacity="0.4"/>
+        <path d="M0 475 Q150 465 400 475" stroke="#9BBFDA" stroke-width="1.5" fill="none" opacity="0.3"/>
+        <!-- texture strokes -->
+        <g opacity="0.3" filter="url(#blur2)">
+          <rect x="20" y="200" width="60" height="4" rx="2" fill="#4A7A30" transform="rotate(-5,50,202)"/>
+          <rect x="120" y="210" width="40" height="3" rx="1" fill="#3D6828" transform="rotate(3,140,211)"/>
+          <rect x="240" y="195" width="55" height="4" rx="2" fill="#527A35" transform="rotate(-8,267,197)"/>
+          <rect x="330" y="205" width="50" height="3" rx="1" fill="#446030" transform="rotate(4,355,206)"/>
+        </g>
+        <rect x="0" y="580" width="400" height="120" fill="#0A0804" opacity="0.55"/>
+      </svg>
+      <div class="hero-overlay"></div>
+    </div>
+    <!-- Panel 3: Retrato oscuro -->
+    <div class="hero-panel">
+      <svg viewBox="0 0 400 700" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="g3" cx="55%" cy="35%" r="60%">
+            <stop offset="0%" stop-color="#C4906A"/>
+            <stop offset="40%" stop-color="#7A4020"/>
+            <stop offset="100%" stop-color="#100804"/>
+          </radialGradient>
+        </defs>
+        <rect width="400" height="700" fill="#080504"/>
+        <ellipse cx="220" cy="240" rx="180" ry="230" fill="url(#g3)" opacity="0.85"/>
+        <!-- abstract portrait suggestion -->
+        <ellipse cx="210" cy="170" rx="70" ry="80" fill="#D4A080" opacity="0.6"/>
+        <ellipse cx="210" cy="155" rx="55" ry="60" fill="#C4906A" opacity="0.5"/>
+        <path d="M160 220 Q210 260 260 220 Q250 300 210 310 Q170 300 160 220Z" fill="#B8805A" opacity="0.5"/>
+        <!-- dark tones -->
+        <rect x="0" y="0" width="120" height="700" fill="#040302" opacity="0.7"/>
+        <rect x="320" y="0" width="80" height="700" fill="#040302" opacity="0.6"/>
+        <!-- gold accent lines -->
+        <line x1="120" y1="0" x2="130" y2="700" stroke="#B89A5A" stroke-width="0.5" opacity="0.2"/>
+        <path d="M180 100 Q220 80 260 100" stroke="#D4B97A" stroke-width="1" fill="none" opacity="0.25"/>
+        <rect x="0" y="580" width="400" height="120" fill="#040302" opacity="0.7"/>
+      </svg>
+      <div class="hero-overlay"></div>
+    </div>
+  </div>
+
+  <!-- Dividers -->
+  <div class="hero-divider"></div>
+  <div class="hero-divider"></div>
+
+  <!-- Content -->
+  <div class="hero-content">
+    <span class="hero-label">Galería de Arte Contemporáneo</span>
+    <h1 class="hero-title">ATE<em>LIER</em></h1>
+    <p class="hero-subtitle">Una colección curada de obras maestras</p>
+    <a href="#catalogo" class="hero-cta">Explorar la Colección</a>
+  </div>
+
+  <div class="scroll-hint">
+    <span>Desplazar</span>
+    <div class="scroll-hint-line"></div>
+  </div>
+</section>
+
+<!-- INTRO STRIP -->
+<div class="intro-strip">
+  <span>Pinturas originales</span>
+  <div class="intro-dot"></div>
+  <span>Arte certificado</span>
+  <div class="intro-dot"></div>
+  <span>Edición limitada</span>
+  <div class="intro-dot"></div>
+  <span>Envío internacional</span>
+  <div class="intro-dot"></div>
+  <span>Consultoría privada</span>
+</div>
+
+<!-- CATALOG -->
+<section id="catalogo">
+  <div class="section-header reveal">
+    <span class="section-tag">Directorio de Obras</span>
+    <h2 class="section-title">La <em>Colección</em></h2>
+    <div class="section-rule"></div>
+  </div>
+
+  <div class="filter-bar reveal">
+    <button class="filter-btn active" onclick="filterPaintings('all', this)">Todas</button>
+    <button class="filter-btn" onclick="filterPaintings('abstracto', this)">Abstracto</button>
+    <button class="filter-btn" onclick="filterPaintings('paisaje', this)">Paisaje</button>
+    <button class="filter-btn" onclick="filterPaintings('retrato', this)">Retrato</button>
+    <button class="filter-btn" onclick="filterPaintings('contemporaneo', this)">Contemporáneo</button>
+  </div>
+
+  <div class="paintings-grid reveal" id="paintings-grid">
+    <!-- Cards generated by JS -->
+  </div>
+</section>
+
+<!-- QUOTE -->
+<div class="quote-section reveal">
+  <div class="quote-bg"></div>
+  <blockquote>
+    <span class="quote-ornament">&ldquo;</span>
+    <p>El arte no reproduce lo visible; más bien lo hace visible.</p>
+    <cite>— Paul Klee</cite>
+  </blockquote>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">ATELIER</div>
+  <p class="footer-copy">© 2024 Atelier Galería · Todos los derechos reservados</p>
+  <div class="footer-links">
+    <a href="#" onclick="showToast('Próximamente disponible')">Instagram</a>
+    <a href="#" onclick="showToast('Próximamente disponible')">Prensa</a>
+    <a href="#" onclick="showToast('Próximamente disponible')">Legal</a>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modal-backdrop" onclick="closeModalOnBackdrop(event)">
+  <button class="modal-close" onclick="closeModal()">✕</button>
+  <div class="modal" id="modal">
+    <div class="modal-image" id="modal-image"></div>
+    <div class="modal-details">
+      <span class="modal-tag" id="modal-tag"></span>
+      <h2 class="modal-title" id="modal-title"></h2>
+      <p class="modal-artist" id="modal-artist"></p>
+      <div class="modal-divider"></div>
+      <p class="modal-desc" id="modal-desc"></p>
+      <div class="modal-specs" id="modal-specs"></div>
+      <div class="modal-price" id="modal-price"></div>
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="showToast('Solicitud enviada — Le contactaremos pronto')">Consultar obra</button>
+        <button class="btn-secondary" onclick="showToast('Añadido a favoritos')">♥</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // HERE ARE THE PAINTINGs available
+const paintings = [
+  {
+    id: 1, cat: 'abstracto', large: true,
+    title: 'Ecos del Silencio', artist: 'Marina Voss', year: 2023,
+    medium: 'Mariposa sobre lienzo', size: '180 × 120 cm',
+    technique: 'Espátula y brocha', price: '€ 12,500',
+    desc: 'Una exploración de la forma pura donde el color vibra en capas superpuestas. Voss construye tensión entre la quietud y el movimiento, invitando al espectador a perderse en la profundidad de sus campos cromáticos.',
+    svgFn: () => `<img src="Pinturas/ACUA.100925.ANIMAL.JPG" style="width:100%; height:100%; object-fit:cover;">`
+  },
+  {
+    id: 2, cat: 'paisaje',
+    title: 'Última Luz', artist: 'Tomás Ferrán', year: 2022,
+    medium: 'Acrílico sobre tabla', size: '90 × 120 cm',
+    technique: 'Pincel fino y esponja', price: '€ 7,800',
+    desc: 'El instante fugaz del crepúsculo capturado con precisión atmosférica. Ferrán domina la transición entre la luz diurna y la oscuridad nocturna con una maestría inigualable en los tonos cálidos.',
+    svgFn: () => `<svg viewBox="0 0 400 530" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0A0520"/>
+          <stop offset="30%" stop-color="#1A0840"/>
+          <stop offset="60%" stop-color="#8B2020"/>
+          <stop offset="80%" stop-color="#E85820"/>
+          <stop offset="100%" stop-color="#F0A840"/>
+        </linearGradient>
+      </defs>
+      <rect width="400" height="530" fill="url(#sky)"/>
+      <ellipse cx="200" cy="300" rx="60" ry="55" fill="#FFE060" opacity="0.9"/>
+      <ellipse cx="200" cy="300" rx="40" ry="38" fill="#FFF4A0" opacity="0.95"/>
+      <path d="M0 380 Q100 350 200 360 Q300 350 400 375 L400 530 L0 530Z" fill="#0A0820" opacity="0.95"/>
+      <path d="M0 400 Q200 375 400 395 L400 530 L0 530Z" fill="#060414" opacity="0.98"/>
+      <line x1="200" y1="300" x2="200" y2="530" stroke="#FFE060" stroke-width="3" opacity="0.3"/>
+      <ellipse cx="200" cy="300" rx="120" ry="12" fill="#FFB030" opacity="0.15"/>
+      <ellipse cx="200" cy="300" rx="200" ry="8" fill="#FF8020" opacity="0.08"/>
+    </svg>`
+  },
+,
+  {
+    id: 3, cat: 'retrato', tall: true,
+    title: 'Sin Nombre', artist: 'Leonora Kast', year: 2024,
+    medium: 'Óleo y carboncillo', size: '60 × 100 cm',
+    technique: 'Capas veladas', price: '€ 9,200',
+    desc: 'El retrato como territorio de exploración interior. Kast difumina los límites entre la identidad y el vacío, dejando que el rostro emerja y se disuelva en la superficie del lienzo con perturbadora belleza.',
+    svgFn: () => `<svg viewBox="0 0 300 530" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">
+      <rect width="300" height="530" fill="#0C0905"/>
+      <ellipse cx="150" cy="180" rx="90" ry="105" fill="#3A2010" opacity="0.8"/>
+      <ellipse cx="150" cy="165" rx="65" ry="75" fill="#C88060" opacity="0.6"/>
+      <ellipse cx="150" cy="155" rx="50" ry="55" fill="#D4907A" opacity="0.5"/>
+      <path d="M110 220 Q150 255 190 220 Q185 280 150 290 Q115 280 110 220Z" fill="#B87060" opacity="0.55"/>
+      <ellipse cx="130" cy="160" rx="12" ry="8" fill="#1A0C05" opacity="0.7"/>
+      <ellipse cx="170" cy="160" rx="12" ry="8" fill="#1A0C05" opacity="0.7"/>
+      <path d="M135 200 Q150 208 165 200" stroke="#80402A" stroke-width="2" fill="none" opacity="0.5"/>
+      <rect x="0" y="0" width="60" height="530" fill="#060402" opacity="0.8"/>
+      <rect x="240" y="0" width="60" height="530" fill="#060402" opacity="0.8"/>
+      <rect x="0" y="350" width="300" height="180" fill="#06040A" opacity="0.7"/>
+    </svg>`
+  },
+  {
+    id: 4, cat: 'contemporaneo',
+    title: 'Código Azul', artist: 'Iñaki Zuñoa', year: 2023,
+    medium: 'Acrílico y tinta', size: '100 × 100 cm',
+    technique: 'Dripping controlado', price: '€ 6,400',
+    desc: 'La intersección entre el lenguaje digital y la gestualidad orgánica. Zuñoa trabaja con sistemas de flujo y azar controlado para crear estructuras visuales que evocan circuitos y redes neuronales.',
+    svgFn: () => `<svg viewBox="0 0 400 450" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">
+      <rect width="400" height="450" fill="#050A15"/>
+      <g opacity="0.7">
+        <line x1="50" y1="0" x2="50" y2="450" stroke="#1040A0" stroke-width="1"/>
+        <line x1="150" y1="0" x2="150" y2="450" stroke="#1040A0" stroke-width="0.5"/>
+        <line x1="250" y1="0" x2="250" y2="450" stroke="#1040A0" stroke-width="1"/>
+        <line x1="350" y1="0" x2="350" y2="450" stroke="#1040A0" stroke-width="0.5"/>
+        <line x1="0" y1="75" x2="400" y2="75" stroke="#1040A0" stroke-width="0.5"/>
+        <line x1="0" y1="150" x2="400" y2="150" stroke="#1040A0" stroke-width="1"/>
+        <line x1="0" y1="225" x2="400" y2="225" stroke="#1040A0" stroke-width="0.5"/>
+        <line x1="0" y1="300" x2="400" y2="300" stroke="#1040A0" stroke-width="1"/>
+        <line x1="0" y1="375" x2="400" y2="375" stroke="#1040A0" stroke-width="0.5"/>
+      </g>
+      <circle cx="50" cy="150" r="4" fill="#4090FF" opacity="0.9"/>
+      <circle cx="150" cy="75" r="6" fill="#60A8FF" opacity="0.8"/>
+      <circle cx="250" cy="225" r="5" fill="#80C0FF" opacity="0.9"/>
+      <circle cx="350" cy="150" r="4" fill="#4090FF" opacity="0.8"/>
+      <circle cx="150" cy="300" r="7" fill="#20D4D4" opacity="0.85"/>
+      <circle cx="50" cy="375" r="4" fill="#4090FF" opacity="0.7"/>
+      <circle cx="350" cy="375" r="5" fill="#60A8FF" opacity="0.75"/>
+      <path d="M50 150 L150 75 L250 225 L350 150" stroke="#4090FF" stroke-width="1.5" fill="none" opacity="0.6"/>
+      <path d="M150 75 L150 300" stroke="#20D4D4" stroke-width="1" fill="none" opacity="0.4" stroke-dasharray="4,4"/>
+      <path d="M50 375 L150 300 L350 375" stroke="#4090FF" stroke-width="1" fill="none" opacity="0.5"/>
+      <circle cx="200" cy="200" r="80" fill="none" stroke="#2060C0" stroke-width="0.5" opacity="0.3"/>
+      <circle cx="200" cy="200" r="40" fill="none" stroke="#4090FF" stroke-width="0.3" opacity="0.25"/>
+    </svg>`
+  },
+  {
+    id: 5, cat: 'abstracto',
+    title: 'Tierra Roja', artist: 'Carmen Llull', year: 2021,
+    medium: 'Técnica mixta', size: '80 × 80 cm',
+    technique: 'Textura con arena y óleo', price: '€ 5,100',
+    desc: 'La memoria de la tierra como pigmento y sustancia. Llull incorpora materiales orgánicos en sus capas pictóricas creando superficies rugosas que hablan de erosión, tiempo y memoria geológica.',
+    svgFn: () => `<svg viewBox="0 0 400 420" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">
+      <rect width="400" height="420" fill="#1A0805"/>
+      <rect x="0" y="0" width="400" height="140" fill="#6B2010" opacity="0.8"/>
+      <rect x="0" y="100" width="400" height="120" fill="#A03820" opacity="0.7"/>
+      <rect x="0" y="180" width="400" height="100" fill="#C05030" opacity="0.6"/>
+      <rect x="0" y="240" width="400" height="180" fill="#4A1808" opacity="0.85"/>
+      <path d="M0 150 Q100 130 200 150 Q300 170 400 145" stroke="#D07040" stroke-width="3" fill="none" opacity="0.5"/>
+      <path d="M0 200 Q150 185 250 205 Q330 215 400 195" stroke="#E09060" stroke-width="2" fill="none" opacity="0.35"/>
+      <path d="M0 250 Q120 240 200 255 Q290 265 400 245" stroke="#C06030" stroke-width="2" fill="none" opacity="0.4"/>
+      <rect x="80" y="120" width="2" height="180" fill="#E0A060" opacity="0.2"/>
+      <rect x="180" y="80" width="1.5" height="260" fill="#D08040" opacity="0.15"/>
+      <rect x="300" y="100" width="2" height="200" fill="#C07030" opacity="0.2"/>
+    </svg>`
+  },
+  {
+    id: 6, cat: 'paisaje',
+    title: 'Niebla Boreal', artist: 'Erik Solvang', year: 2024,
+    medium: 'Acuarela y óleo', size: '120 × 80 cm',
+    technique: 'Húmedo sobre húmedo', price: '€ 8,600',
+    desc: 'Los bosques nórdicos como arquitectura de luz difusa. Solvang captura la atmósfera única de los amaneceres escandinavos donde la niebla y los árboles crean capas de silencio visual.',
+    svgFn: () => `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">
+      <defs>
+        <linearGradient id="fog" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#B8C8D8" stop-opacity="0.9"/>
+          <stop offset="50%" stop-color="#D4DDE5" stop-opacity="0.6"/>
+          <stop offset="100%" stop-color="#E8EEF2" stop-opacity="0.3"/>
+        </linearGradient>
+      </defs>
+      <rect width="400" height="300" fill="#90A8B8"/>
+      <rect width="400" height="300" fill="#C8D8E0" opacity="0.5"/>
+      <g opacity="0.4">
+        <rect x="20" y="50" width="8" height="250" rx="2" fill="#1A2820"/>
+        <rect x="60" y="80" width="6" height="220" rx="2" fill="#243020"/>
+        <rect x="100" y="40" width="10" height="260" rx="2" fill="#1A2820"/>
+        <rect x="150" y="70" width="7" height="230" rx="2" fill="#202C1A"/>
+        <rect x="200" y="55" width="9" height="245" rx="2" fill="#1A2820"/>
+        <rect x="250" y="85" width="6" height="215" rx="2" fill="#243020"/>
+        <rect x="300" y="45" width="11" height="255" rx="2" fill="#1A2820"/>
+        <rect x="350" y="75" width="7" height="225" rx="2" fill="#202C1A"/>
+        <rect x="380" y="60" width="8" height="240" rx="2" fill="#1A2820"/>
+      </g>
+      <rect width="400" height="300" fill="url(#fog)"/>
+      <ellipse cx="200" cy="100" rx="150" ry="30" fill="#E8EEF2" opacity="0.4"/>
+    </svg>`
+  },
+];
+
+function getPaintingSize(p) {
+  if (p.large) return 'large';
+  if (p.tall) return 'tall';
+  return '';
+}
+
+function renderGrid(cat) {
+  const grid = document.getElementById('paintings-grid');
+  const filtered = cat === 'all' ? paintings : paintings.filter(p => p.cat === cat);
+  grid.innerHTML = filtered.map(p => `
+    <div class="painting-card ${getPaintingSize(p)} reveal" onclick="openModal(${p.id})" data-cat="${p.cat}">
+      <div class="painting-frame">${p.svgFn()}</div>
+      <div class="painting-always">
+        <div class="paint-num">${String(p.id).padStart(3,'0')}</div>
+      </div>
+      <div class="painting-info">
+        <div class="paint-num">№ ${String(p.id).padStart(3,'0')} · ${p.cat.toUpperCase()}</div>
+        <h3 class="paint-title">${p.title}</h3>
+        <p class="paint-artist">${p.artist}</p>
+        <p class="paint-meta">${p.medium} · ${p.year}</p>
+        <div class="paint-price">
+          <span>${p.price}</span>
+          <button class="inquire-btn" onclick="event.stopPropagation(); showToast('Consulta enviada para «${p.title}»')">Consultar</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  requestAnimationFrame(() => {
+    grid.querySelectorAll('.reveal').forEach((el,i) => {
+      el.style.transitionDelay = `${i*0.07}s`;
+      setTimeout(() => el.classList.add('visible'), 50);
+    });
+  });
+}
+
+function filterPaintings(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGrid(cat);
+}
+
+function openModal(id) {
+  const p = paintings.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('modal-tag').textContent = p.cat.toUpperCase() + ' · ' + p.year;
+  document.getElementById('modal-title').textContent = p.title;
+  document.getElementById('modal-artist').textContent = p.artist;
+  document.getElementById('modal-desc').textContent = p.desc;
+  document.getElementById('modal-price').textContent = p.price;
+  document.getElementById('modal-image').innerHTML = p.svgFn();
+  document.getElementById('modal-specs').innerHTML = `
+    <div class="spec-item"><label>Soporte</label><span>${p.medium}</span></div>
+    <div class="spec-item"><label>Dimensiones</label><span>${p.size}</span></div>
+    <div class="spec-item"><label>Técnica</label><span>${p.technique}</span></div>
+    <div class="spec-item"><label>Año</label><span>${p.year}</span></div>
+  `;
+  document.getElementById('modal-backdrop').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modal-backdrop').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function closeModalOnBackdrop(e) {
+  if (e.target === document.getElementById('modal-backdrop')) closeModal();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Nav scroll
+window.addEventListener('scroll', () => {
+  document.getElementById('main-nav').classList.toggle('scrolled', window.scrollY > 80);
+});
+
+// Reveal on scroll
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Init
+renderGrid('all');
+setTimeout(() => {
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+}, 100);
+
+// Keyboard close
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
